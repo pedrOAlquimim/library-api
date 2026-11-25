@@ -14,3 +14,10 @@ jobs:
           cache: maven
       - name: Lint e testes
         run: ./mvnw -B verify
+      - name: Smoke test do container
+        run: |
+          docker compose up -d --build
+          curl --fail --retry 20 --retry-delay 3 --retry-all-errors http://localhost:8080/actuator/health
+      - name: Derrubar containers
+        if: always()
+        run: docker compose down -v
