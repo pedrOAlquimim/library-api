@@ -1,7 +1,9 @@
 package br.com.biblioteca.membro;
 
 import br.com.biblioteca.common.DuplicidadeException;
+import br.com.biblioteca.common.ExclusaoNaoPermitidaException;
 import br.com.biblioteca.common.RecursoNaoEncontradoException;
+import br.com.biblioteca.emprestimo.EmprestimoRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,9 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class MembroService {
 
   private final MembroRepository membroRepository;
+  private final EmprestimoRepository emprestimoRepository;
 
-  public MembroService(MembroRepository membroRepository) {
+  public MembroService(
+      MembroRepository membroRepository, EmprestimoRepository emprestimoRepository) {
     this.membroRepository = membroRepository;
+    this.emprestimoRepository = emprestimoRepository;
   }
 
   public Membro criar(MembroRequest request) {
@@ -50,6 +55,10 @@ public class MembroService {
   }
 
   public void excluir(Long id) {
-    membroRepository.delete(buscar(id));
+    Membro membro = buscar(id);
+    if (emprestimoRepository.existsByMembroId(id)) {
+      throw new ExclusaoNaoPermitidaException("Membro", id);
+    }
+    membroRepository.delete(membro);
   }
 }

@@ -7,6 +7,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import br.com.biblioteca.emprestimo.Emprestimo;
+import br.com.biblioteca.emprestimo.EmprestimoRepository;
+import br.com.biblioteca.membro.Aluno;
+import br.com.biblioteca.membro.MembroRepository;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +32,8 @@ class LivroControllerTest {
       """;
 
   @Autowired MockMvc mockMvc;
+  @Autowired MembroRepository membroRepository;
+  @Autowired EmprestimoRepository emprestimoRepository;
   @Autowired LivroRepository livroRepository;
 
   private Livro salvar(String isbn) {
@@ -105,5 +112,15 @@ class LivroControllerTest {
     Livro livro = salvar("9780000000001");
     mockMvc.perform(delete("/livros/" + livro.getId())).andExpect(status().isNoContent());
     mockMvc.perform(get("/livros/" + livro.getId())).andExpect(status().isNotFound());
+  }
+
+  @Test
+  void excluirComHistoricoDeEmprestimoRetorna409() throws Exception {
+    Livro livro = salvar("9780000000001");
+    Aluno aluno = membroRepository.save(new Aluno("Ana", "ana@exemplo.com"));
+    Emprestimo emprestimo = new Emprestimo(livro, aluno, LocalDate.of(2026, 1, 1));
+    emprestimo.devolver(LocalDate.of(2026, 1, 2));
+    emprestimoRepository.save(emprestimo);
+    mockMvc.perform(delete("/livros/" + livro.getId())).andExpect(status().isConflict());
   }
 }

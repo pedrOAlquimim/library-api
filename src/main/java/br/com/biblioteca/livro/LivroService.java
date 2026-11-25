@@ -1,7 +1,9 @@
 package br.com.biblioteca.livro;
 
 import br.com.biblioteca.common.DuplicidadeException;
+import br.com.biblioteca.common.ExclusaoNaoPermitidaException;
 import br.com.biblioteca.common.RecursoNaoEncontradoException;
+import br.com.biblioteca.emprestimo.EmprestimoRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,9 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class LivroService {
 
   private final LivroRepository livroRepository;
+  private final EmprestimoRepository emprestimoRepository;
 
-  public LivroService(LivroRepository livroRepository) {
+  public LivroService(
+      LivroRepository livroRepository, EmprestimoRepository emprestimoRepository) {
     this.livroRepository = livroRepository;
+    this.emprestimoRepository = emprestimoRepository;
   }
 
   public Livro criar(LivroRequest request) {
@@ -56,6 +61,10 @@ public class LivroService {
   }
 
   public void excluir(Long id) {
-    livroRepository.delete(buscar(id));
+    Livro livro = buscar(id);
+    if (emprestimoRepository.existsByLivroId(id)) {
+      throw new ExclusaoNaoPermitidaException("Livro", id);
+    }
+    livroRepository.delete(livro);
   }
 }
