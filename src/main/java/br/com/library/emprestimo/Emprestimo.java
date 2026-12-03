@@ -1,6 +1,6 @@
 package br.com.library.emprestimo;
 
-import br.com.library.livro.Livro;
+import br.com.library.book.Book;
 import br.com.library.membro.Membro;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,7 +20,7 @@ public class Emprestimo {
   private Long id;
 
   @ManyToOne(optional = false)
-  private Livro livro;
+  private Book livro;
 
   @ManyToOne(optional = false)
   private Membro membro;
@@ -34,7 +34,7 @@ public class Emprestimo {
 
   protected Emprestimo() {}
 
-  public Emprestimo(Livro livro, Membro membro, LocalDate hoje) {
+  public Emprestimo(Book livro, Membro membro, LocalDate hoje) {
     this.livro = livro;
     this.membro = membro;
     this.dataEmprestimo = hoje;
@@ -62,7 +62,7 @@ public class Emprestimo {
     return id;
   }
 
-  public Livro getLivro() {
+  public Book getLivro() {
     return livro;
   }
 

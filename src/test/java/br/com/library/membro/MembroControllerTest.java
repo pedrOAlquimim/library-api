@@ -7,10 +7,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import br.com.library.book.Book;
+import br.com.library.book.BookRepository;
 import br.com.library.emprestimo.Emprestimo;
 import br.com.library.emprestimo.EmprestimoRepository;
-import br.com.library.livro.Livro;
-import br.com.library.livro.LivroRepository;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +31,7 @@ class MembroControllerTest {
       """;
 
   @Autowired MockMvc mockMvc;
-  @Autowired LivroRepository livroRepository;
+  @Autowired BookRepository livroRepository;
   @Autowired EmprestimoRepository emprestimoRepository;
   @Autowired MembroRepository membroRepository;
 
@@ -116,7 +116,7 @@ class MembroControllerTest {
   @Test
   void excluirComHistoricoDeEmprestimoRetorna409() throws Exception {
     Membro membro = salvar("ana@exemplo.com");
-    Livro livro = livroRepository.save(new Livro("Título", "Autor", "9780000000001", "Cat", 1));
+    Book livro = livroRepository.save(new Book("Título", "Autor", "9780000000001", "Cat", 1));
     Emprestimo emprestimo = new Emprestimo(livro, membro, LocalDate.of(2026, 1, 1));
     emprestimo.devolver(LocalDate.of(2026, 1, 2));
     emprestimoRepository.save(emprestimo);

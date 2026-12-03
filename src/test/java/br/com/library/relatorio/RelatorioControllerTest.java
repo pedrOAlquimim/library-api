@@ -5,10 +5,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.library.FixedClockConfig;
+import br.com.library.book.Book;
+import br.com.library.book.BookRepository;
 import br.com.library.emprestimo.Emprestimo;
 import br.com.library.emprestimo.EmprestimoRepository;
-import br.com.library.livro.Livro;
-import br.com.library.livro.LivroRepository;
 import br.com.library.membro.Aluno;
 import br.com.library.membro.Membro;
 import br.com.library.membro.MembroRepository;
@@ -30,12 +30,12 @@ class RelatorioControllerTest {
   private static final LocalDate HOJE = LocalDate.of(2026, 1, 10);
 
   @Autowired MockMvc mockMvc;
-  @Autowired LivroRepository livroRepository;
+  @Autowired BookRepository livroRepository;
   @Autowired MembroRepository membroRepository;
   @Autowired EmprestimoRepository emprestimoRepository;
 
-  private Livro livro(String titulo, String isbn) {
-    return livroRepository.save(new Livro(titulo, "Autor", isbn, "Categoria", 10));
+  private Book livro(String titulo, String isbn) {
+    return livroRepository.save(new Book(titulo, "Autor", isbn, "Categoria", 10));
   }
 
   private Membro aluno() {
@@ -45,8 +45,8 @@ class RelatorioControllerTest {
   @Test
   void maisEmprestadosRetornaLista() throws Exception {
     Membro aluno = aluno();
-    Livro popular = livro("Popular", "9780000001");
-    Livro raro = livro("Raro", "9780000002");
+    Book popular = livro("Popular", "9780000001");
+    Book raro = livro("Raro", "9780000002");
     emprestimoRepository.save(new Emprestimo(popular, aluno, HOJE));
     emprestimoRepository.save(new Emprestimo(popular, aluno, HOJE));
     emprestimoRepository.save(new Emprestimo(raro, aluno, HOJE));
@@ -67,7 +67,7 @@ class RelatorioControllerTest {
   @Test
   void atrasadosRetornaSoVencidosAtivos() throws Exception {
     Membro aluno = aluno();
-    Livro livro = livro("Livro", "9780000003");
+    Book livro = livro("Livro", "9780000003");
     LocalDate passado = LocalDate.of(2026, 1, 1);
     emprestimoRepository.save(new Emprestimo(livro, aluno, passado));
     emprestimoRepository.save(new Emprestimo(livro, aluno, HOJE));

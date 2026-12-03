@@ -27,7 +27,7 @@ public class RelatorioService {
         .collect(Collectors.groupingBy(Emprestimo::getLivro, Collectors.counting()))
         .entrySet()
         .stream()
-        .map(e -> new LivroMaisEmprestado(e.getKey().getId(), e.getKey().getTitulo(), e.getValue()))
+        .map(e -> new LivroMaisEmprestado(e.getKey().getId(), e.getKey().getTitle(), e.getValue()))
         .sorted(
             Comparator.comparingLong(LivroMaisEmprestado::totalEmprestimos)
                 .reversed()

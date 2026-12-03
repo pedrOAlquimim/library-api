@@ -1,4 +1,4 @@
-package br.com.library.livro;
+package br.com.library.book;
 
 import jakarta.validation.Valid;
 import java.util.List;
@@ -14,39 +14,39 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/livros")
-public class LivroController {
+@RequestMapping("/books")
+public class BookController {
 
-  private final LivroService livroService;
+  private final BookService bookService;
 
-  public LivroController(LivroService livroService) {
-    this.livroService = livroService;
+  public BookController(BookService bookService) {
+    this.bookService = bookService;
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public LivroResponse criar(@Valid @RequestBody LivroRequest request) {
-    return LivroResponse.de(livroService.criar(request));
+  public BookResponse create(@Valid @RequestBody BookRequest request) {
+    return BookResponse.from(bookService.create(request));
   }
 
   @GetMapping
-  public List<LivroResponse> listar() {
-    return livroService.listar().stream().map(LivroResponse::de).toList();
+  public List<BookResponse> list() {
+    return bookService.list().stream().map(BookResponse::from).toList();
   }
 
   @GetMapping("/{id}")
-  public LivroResponse buscar(@PathVariable Long id) {
-    return LivroResponse.de(livroService.buscar(id));
+  public BookResponse getById(@PathVariable Long id) {
+    return BookResponse.from(bookService.getById(id));
   }
 
   @PutMapping("/{id}")
-  public LivroResponse atualizar(@PathVariable Long id, @Valid @RequestBody LivroRequest request) {
-    return LivroResponse.de(livroService.atualizar(id, request));
+  public BookResponse update(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
+    return BookResponse.from(bookService.update(id, request));
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void excluir(@PathVariable Long id) {
-    livroService.excluir(id);
+  public void delete(@PathVariable Long id) {
+    bookService.delete(id);
   }
 }

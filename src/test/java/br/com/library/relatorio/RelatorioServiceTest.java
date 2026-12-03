@@ -4,9 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import br.com.library.book.Book;
 import br.com.library.emprestimo.Emprestimo;
 import br.com.library.emprestimo.EmprestimoRepository;
-import br.com.library.livro.Livro;
 import br.com.library.membro.Aluno;
 import br.com.library.membro.Membro;
 import java.time.Clock;
@@ -26,15 +26,15 @@ class RelatorioServiceTest {
   private final RelatorioService service = new RelatorioService(repo, clock);
   private final Membro membro = new Aluno("Ana", "ana@exemplo.com");
 
-  private Livro livro(String titulo) {
-    return new Livro(titulo, "Autor", "isbn-" + titulo, "Categoria", 10);
+  private Book livro(String titulo) {
+    return new Book(titulo, "Autor", "isbn-" + titulo, "Categoria", 10);
   }
 
   private void emprestimos(Object... livroEQuantidade) {
     List<Emprestimo> todos = new ArrayList<>();
     for (int i = 0; i < livroEQuantidade.length; i += 2) {
       for (int n = 0; n < (int) livroEQuantidade[i + 1]; n++) {
-        todos.add(new Emprestimo((Livro) livroEQuantidade[i], membro, HOJE));
+        todos.add(new Emprestimo((Book) livroEQuantidade[i], membro, HOJE));
       }
     }
     when(repo.findAll()).thenReturn(todos);
@@ -70,7 +70,7 @@ class RelatorioServiceTest {
 
   @Test
   void atrasadosIgnoraNoPrazoEDevolvidos() {
-    Livro livro = livro("A");
+    Book livro = livro("A");
     LocalDate passado = LocalDate.of(2026, 1, 1);
     Emprestimo vencido = new Emprestimo(livro, membro, passado);
     Emprestimo noPrazo = new Emprestimo(livro, membro, HOJE);

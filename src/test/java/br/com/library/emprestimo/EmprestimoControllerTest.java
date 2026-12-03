@@ -6,8 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.library.FixedClockConfig;
-import br.com.library.livro.Livro;
-import br.com.library.livro.LivroRepository;
+import br.com.library.book.Book;
+import br.com.library.book.BookRepository;
 import br.com.library.membro.Aluno;
 import br.com.library.membro.Membro;
 import br.com.library.membro.MembroRepository;
@@ -31,26 +31,26 @@ class EmprestimoControllerTest {
   private static final LocalDate HOJE = LocalDate.of(2026, 1, 10);
 
   @Autowired MockMvc mockMvc;
-  @Autowired LivroRepository livroRepository;
+  @Autowired BookRepository livroRepository;
   @Autowired MembroRepository membroRepository;
   @Autowired EmprestimoRepository emprestimoRepository;
 
   private int sequencia = 0;
 
-  private Livro livro(int exemplares) {
+  private Book livro(int exemplares) {
     return livroRepository.save(
-        new Livro("Título", "Autor", "978000000" + (++sequencia), "Categoria", exemplares));
+        new Book("Título", "Autor", "978000000" + (++sequencia), "Categoria", exemplares));
   }
 
   private Membro aluno() {
     return membroRepository.save(new Aluno("Ana", "ana" + (++sequencia) + "@exemplo.com"));
   }
 
-  private Emprestimo ativo(Livro livro, Membro membro) {
+  private Emprestimo ativo(Book livro, Membro membro) {
     return emprestimoRepository.save(new Emprestimo(livro, membro, HOJE));
   }
 
-  private Emprestimo devolvido(Livro livro, Membro membro) {
+  private Emprestimo devolvido(Book livro, Membro membro) {
     Emprestimo emprestimo = new Emprestimo(livro, membro, HOJE);
     emprestimo.devolver(HOJE);
     return emprestimoRepository.save(emprestimo);
@@ -89,7 +89,7 @@ class EmprestimoControllerTest {
 
   @Test
   void emprestarUltimoExemplarJaEmprestadoRetorna409() throws Exception {
-    Livro livro = livro(1);
+    Book livro = livro(1);
     ativo(livro, aluno());
     emprestar(livro.getId(), aluno().getId()).andExpect(status().isConflict());
   }
@@ -97,7 +97,7 @@ class EmprestimoControllerTest {
   @Test
   void emprestarAcimaDoLimiteRetorna422() throws Exception {
     Membro aluno = aluno();
-    Livro livro = livro(5);
+    Book livro = livro(5);
     for (int i = 0; i < 3; i++) {
       ativo(livro, aluno);
     }
@@ -107,7 +107,7 @@ class EmprestimoControllerTest {
   @Test
   void devolvidosNaoContamNoLimite() throws Exception {
     Membro aluno = aluno();
-    Livro livro = livro(5);
+    Book livro = livro(5);
     for (int i = 0; i < 3; i++) {
       devolvido(livro, aluno);
     }
@@ -116,7 +116,7 @@ class EmprestimoControllerTest {
 
   @Test
   void disponibilidadeVoltaAposDevolucao() throws Exception {
-    Livro livro = livro(1);
+    Book livro = livro(1);
     Emprestimo emprestimo = ativo(livro, aluno());
     mockMvc
         .perform(post("/emprestimos/" + emprestimo.getId() + "/devolucao"))
@@ -150,7 +150,7 @@ class EmprestimoControllerTest {
 
   @Test
   void listarSoAtivos() throws Exception {
-    Livro livro = livro(5);
+    Book livro = livro(5);
     Membro aluno = aluno();
     ativo(livro, aluno);
     devolvido(livro, aluno);

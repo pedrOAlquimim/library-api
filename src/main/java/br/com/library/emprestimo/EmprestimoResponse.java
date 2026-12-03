@@ -18,7 +18,7 @@ public record EmprestimoResponse(
     return new EmprestimoResponse(
         emprestimo.getId(),
         emprestimo.getLivro().getId(),
-        emprestimo.getLivro().getTitulo(),
+        emprestimo.getLivro().getTitle(),
         emprestimo.getMembro().getId(),
         emprestimo.getMembro().getNome(),
         emprestimo.getDataEmprestimo(),

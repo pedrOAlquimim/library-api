@@ -1,8 +1,8 @@
 package br.com.library.emprestimo;
 
+import br.com.library.book.Book;
+import br.com.library.book.BookService;
 import br.com.library.common.ResourceNotFoundException;
-import br.com.library.livro.Livro;
-import br.com.library.livro.LivroService;
 import br.com.library.membro.Membro;
 import br.com.library.membro.MembroService;
 import java.time.Clock;
@@ -16,13 +16,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class EmprestimoService {
 
   private final EmprestimoRepository emprestimoRepository;
-  private final LivroService livroService;
+  private final BookService livroService;
   private final MembroService membroService;
   private final Clock clock;
 
   public EmprestimoService(
       EmprestimoRepository emprestimoRepository,
-      LivroService livroService,
+      BookService livroService,
       MembroService membroService,
       Clock clock) {
     this.emprestimoRepository = emprestimoRepository;
@@ -32,9 +32,9 @@ public class EmprestimoService {
   }
 
   public Emprestimo emprestar(EmprestimoRequest request) {
-    Livro livro = livroService.buscar(request.livroId());
+    Book livro = livroService.getById(request.livroId());
     Membro membro = membroService.buscar(request.membroId());
-    livro.verificarDisponibilidade(
+    livro.checkAvailability(
         emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livro.getId()));
     membro.verificarLimite(
         emprestimoRepository.countByMembroIdAndDataDevolucaoIsNull(membro.getId()));

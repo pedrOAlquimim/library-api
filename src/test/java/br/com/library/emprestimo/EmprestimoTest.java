@@ -3,7 +3,7 @@ package br.com.library.emprestimo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import br.com.library.livro.Livro;
+import br.com.library.book.Book;
 import br.com.library.membro.Aluno;
 import br.com.library.membro.Membro;
 import br.com.library.membro.Professor;
@@ -15,7 +15,7 @@ class EmprestimoTest {
 
   private static final LocalDate INICIO = LocalDate.of(2026, 1, 1);
 
-  private final Livro livro = new Livro("Título", "Autor", "9780000000001", "Categoria", 1);
+  private final Book livro = new Book("Título", "Autor", "9780000000001", "Categoria", 1);
   private final Membro aluno = new Aluno("Ana", "ana@exemplo.com");
   private final Membro professor = new Professor("Rui", "rui@exemplo.com");
 
