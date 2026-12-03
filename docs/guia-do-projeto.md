@@ -42,7 +42,7 @@ essa exceção no status HTTP certo (404, 409, 422) por causa da anotação `@Re
 | 2 | Coleções | `List` nos services; `Map` no `ReportService` (resultado do `groupingBy`) |
 | 2 | Streams | `report/ReportService.java` |
 | 2 | Exceções | `common/BusinessRuleException.java` e as filhas |
-| 2 | JUnit | `src/test/java/...` (52 testes) |
+| 2 | JUnit | `src/test/java/...` (54 testes) |
 | 2 | API REST + validação | `*Controller.java` + `*Request.java` |
 | 1 | Multi-stage build | `Dockerfile` |
 | 1 | Roda via container | `docker-compose.yml` |
@@ -99,8 +99,11 @@ padrão". É assim que **o mesmo jar** roda no seu computador e no Docker: o com
 - `ddl-auto=update`: o Hibernate cria e atualiza as tabelas a partir das entidades. É um atalho
   aceitável para estudo; em produção usaria Flyway.
 - `open-in-view=false`: a conexão com o banco não fica aberta durante a renderização do JSON (boa prática).
-- `server.error.include-message/binding-errors=always`: quando dá erro, a resposta JSON inclui a
-  mensagem da exceção e quais campos falharam na validação.
+- `spring.web.error.include-message/binding-errors=always`: quando dá erro, a resposta JSON inclui a
+  mensagem da exceção (ex.: `"message":"Book 7 not found"`) e quais campos falharam na validação.
+  > No Spring Boot 4 essas chaves mudaram de `server.error.*` para `spring.web.error.*`. O nome antigo
+  > é **ignorado em silêncio**, e o projeto ficou um tempo sem mensagens de erro por isso. O
+  > `ErrorResponseTest` agora protege contra essa regressão.
 
 ### `src/test/resources/application.properties`
 Durante os testes este arquivo **substitui** o principal. Ele aponta para um H2 em memória, então os
@@ -321,6 +324,7 @@ São dois tipos. Saber explicar a diferença conta ponto.
 |---|---|---|---|
 | **Unitário** | `BookTest`, `MemberTest`, `LoanTest`, `ReportServiceTest` | `new` nos objetos e chamada direta dos métodos, sem Spring e sem banco | Rápidos; testam a **regra** isolada |
 | **De endpoint** | `BookControllerTest`, `MemberControllerTest`, `LoanControllerTest`, `ReportControllerTest`, `LibraryApplicationTests` | Sobem o Spring inteiro com H2 e fazem requisições HTTP falsas com **MockMvc** | Provam que a **API** responde certo: status, JSON e validação |
+| **HTTP real** | `ErrorResponseTest` | Sobe um Tomcat de verdade numa porta aleatória, com a configuração de produção (só o banco trocado por H2), e faz requisições com o `HttpClient` do Java | O MockMvc não passa pelo controller `/error`, que monta o corpo das respostas de erro; este teste prova que a mensagem e os campos inválidos aparecem |
 
 Peças importantes:
 - **AssertJ**: `assertThat(x).isEqualTo(y)` e `assertThatThrownBy(...).isInstanceOf(...)` (este
@@ -398,7 +402,7 @@ docker compose down                           # derruba
   3. **`./mvnw -B verify`**: este único comando roda as três validações da meta.
      - **lint**: Checkstyle na fase `validate`.
      - **build**: compila.
-     - **testes**: os 52 testes.
+     - **testes**: os 54 testes.
 
      Se qualquer um falhar, o CI fica vermelho.
   4. **Smoke test**: `docker compose up --build` e depois um `curl` com até 20 tentativas em
