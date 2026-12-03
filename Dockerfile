@@ -9,7 +9,7 @@ RUN ./mvnw -B package -DskipTests -Dcheckstyle.skip
 FROM eclipse-temurin:25-jre
 WORKDIR /app
 RUN useradd --system --uid 1001 app
-COPY --from=build /app/target/biblioteca-api.jar app.jar
+COPY --from=build /app/target/library-api.jar app.jar
 USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
