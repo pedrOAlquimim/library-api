@@ -3,7 +3,7 @@ package br.com.library.member;
 import br.com.library.common.DeletionNotAllowedException;
 import br.com.library.common.DuplicateException;
 import br.com.library.common.ResourceNotFoundException;
-import br.com.library.emprestimo.EmprestimoRepository;
+import br.com.library.loan.LoanRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class MemberService {
 
   private final MemberRepository memberRepository;
-  private final EmprestimoRepository loanRepository;
+  private final LoanRepository loanRepository;
 
-  public MemberService(MemberRepository memberRepository, EmprestimoRepository loanRepository) {
+  public MemberService(MemberRepository memberRepository, LoanRepository loanRepository) {
     this.memberRepository = memberRepository;
     this.loanRepository = loanRepository;
   }
@@ -55,7 +55,7 @@ public class MemberService {
 
   public void delete(Long id) {
     Member member = getById(id);
-    if (loanRepository.existsByMembroId(id)) {
+    if (loanRepository.existsByMemberId(id)) {
       throw new DeletionNotAllowedException("Member", id);
     }
     memberRepository.delete(member);

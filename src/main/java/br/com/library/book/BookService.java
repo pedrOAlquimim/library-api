@@ -3,7 +3,7 @@ package br.com.library.book;
 import br.com.library.common.DeletionNotAllowedException;
 import br.com.library.common.DuplicateException;
 import br.com.library.common.ResourceNotFoundException;
-import br.com.library.emprestimo.EmprestimoRepository;
+import br.com.library.loan.LoanRepository;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,9 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class BookService {
 
   private final BookRepository bookRepository;
-  private final EmprestimoRepository loanRepository;
+  private final LoanRepository loanRepository;
 
-  public BookService(BookRepository bookRepository, EmprestimoRepository loanRepository) {
+  public BookService(BookRepository bookRepository, LoanRepository loanRepository) {
     this.bookRepository = bookRepository;
     this.loanRepository = loanRepository;
   }
@@ -61,7 +61,7 @@ public class BookService {
 
   public void delete(Long id) {
     Book book = getById(id);
-    if (loanRepository.existsByLivroId(id)) {
+    if (loanRepository.existsByBookId(id)) {
       throw new DeletionNotAllowedException("Book", id);
     }
     bookRepository.delete(book);

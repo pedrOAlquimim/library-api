@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.library.book.Book;
 import br.com.library.book.BookRepository;
-import br.com.library.emprestimo.Emprestimo;
-import br.com.library.emprestimo.EmprestimoRepository;
+import br.com.library.loan.Loan;
+import br.com.library.loan.LoanRepository;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +32,7 @@ class MemberControllerTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired BookRepository bookRepository;
-  @Autowired EmprestimoRepository loanRepository;
+  @Autowired LoanRepository loanRepository;
   @Autowired MemberRepository memberRepository;
 
   private Member saveMember(String email) {
@@ -117,8 +117,8 @@ class MemberControllerTest {
   void deleteWithLoanHistoryReturns409() throws Exception {
     Member member = saveMember("ana@example.com");
     Book book = bookRepository.save(new Book("Title", "Author", "9780000000001", "Cat", 1));
-    Emprestimo loan = new Emprestimo(book, member, LocalDate.of(2026, 1, 1));
-    loan.devolver(LocalDate.of(2026, 1, 2));
+    Loan loan = new Loan(book, member, LocalDate.of(2026, 1, 1));
+    loan.returnBook(LocalDate.of(2026, 1, 2));
     loanRepository.save(loan);
     mockMvc.perform(delete("/members/" + member.getId())).andExpect(status().isConflict());
   }

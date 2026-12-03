@@ -7,8 +7,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import br.com.library.emprestimo.Emprestimo;
-import br.com.library.emprestimo.EmprestimoRepository;
+import br.com.library.loan.Loan;
+import br.com.library.loan.LoanRepository;
 import br.com.library.member.MemberRepository;
 import br.com.library.member.Student;
 import java.time.LocalDate;
@@ -33,7 +33,7 @@ class BookControllerTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired MemberRepository memberRepository;
-  @Autowired EmprestimoRepository loanRepository;
+  @Autowired LoanRepository loanRepository;
   @Autowired BookRepository bookRepository;
 
   private Book saveBook(String isbn) {
@@ -118,8 +118,8 @@ class BookControllerTest {
   void deleteWithLoanHistoryReturns409() throws Exception {
     Book book = saveBook("9780000000001");
     Student student = memberRepository.save(new Student("Ana", "ana@example.com"));
-    Emprestimo loan = new Emprestimo(book, student, LocalDate.of(2026, 1, 1));
-    loan.devolver(LocalDate.of(2026, 1, 2));
+    Loan loan = new Loan(book, student, LocalDate.of(2026, 1, 1));
+    loan.returnBook(LocalDate.of(2026, 1, 2));
     loanRepository.save(loan);
     mockMvc.perform(delete("/books/" + book.getId())).andExpect(status().isConflict());
   }
