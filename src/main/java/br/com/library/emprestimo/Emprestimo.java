@@ -1,7 +1,7 @@
 package br.com.library.emprestimo;
 
 import br.com.library.book.Book;
-import br.com.library.membro.Membro;
+import br.com.library.member.Member;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -23,7 +23,7 @@ public class Emprestimo {
   private Book livro;
 
   @ManyToOne(optional = false)
-  private Membro membro;
+  private Member membro;
 
   private LocalDate dataEmprestimo;
   private LocalDate dataPrevista;
@@ -34,11 +34,11 @@ public class Emprestimo {
 
   protected Emprestimo() {}
 
-  public Emprestimo(Book livro, Membro membro, LocalDate hoje) {
+  public Emprestimo(Book livro, Member membro, LocalDate hoje) {
     this.livro = livro;
     this.membro = membro;
     this.dataEmprestimo = hoje;
-    this.dataPrevista = hoje.plusDays(membro.prazoDias());
+    this.dataPrevista = hoje.plusDays(membro.loanPeriodDays());
   }
 
   public boolean isAtivo() {
@@ -55,7 +55,7 @@ public class Emprestimo {
     }
     long diasDeAtraso = Math.max(0, ChronoUnit.DAYS.between(dataPrevista, hoje));
     this.dataDevolucao = hoje;
-    this.multa = membro.multaPorDia().multiply(BigDecimal.valueOf(diasDeAtraso)).setScale(2);
+    this.multa = membro.dailyFine().multiply(BigDecimal.valueOf(diasDeAtraso)).setScale(2);
   }
 
   public Long getId() {
@@ -66,7 +66,7 @@ public class Emprestimo {
     return livro;
   }
 
-  public Membro getMembro() {
+  public Member getMembro() {
     return membro;
   }
 

@@ -3,8 +3,8 @@ package br.com.library.emprestimo;
 import br.com.library.book.Book;
 import br.com.library.book.BookService;
 import br.com.library.common.ResourceNotFoundException;
-import br.com.library.membro.Membro;
-import br.com.library.membro.MembroService;
+import br.com.library.member.Member;
+import br.com.library.member.MemberService;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,13 +17,13 @@ public class EmprestimoService {
 
   private final EmprestimoRepository emprestimoRepository;
   private final BookService livroService;
-  private final MembroService membroService;
+  private final MemberService membroService;
   private final Clock clock;
 
   public EmprestimoService(
       EmprestimoRepository emprestimoRepository,
       BookService livroService,
-      MembroService membroService,
+      MemberService membroService,
       Clock clock) {
     this.emprestimoRepository = emprestimoRepository;
     this.livroService = livroService;
@@ -33,10 +33,10 @@ public class EmprestimoService {
 
   public Emprestimo emprestar(EmprestimoRequest request) {
     Book livro = livroService.getById(request.livroId());
-    Membro membro = membroService.buscar(request.membroId());
+    Member membro = membroService.getById(request.membroId());
     livro.checkAvailability(
         emprestimoRepository.countByLivroIdAndDataDevolucaoIsNull(livro.getId()));
-    membro.verificarLimite(
+    membro.checkLoanLimit(
         emprestimoRepository.countByMembroIdAndDataDevolucaoIsNull(membro.getId()));
     return emprestimoRepository.save(new Emprestimo(livro, membro, LocalDate.now(clock)));
   }

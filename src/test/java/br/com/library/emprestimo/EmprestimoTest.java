@@ -4,9 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.library.book.Book;
-import br.com.library.membro.Aluno;
-import br.com.library.membro.Membro;
-import br.com.library.membro.Professor;
+import br.com.library.member.Member;
+import br.com.library.member.Student;
+import br.com.library.member.Teacher;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -16,8 +16,8 @@ class EmprestimoTest {
   private static final LocalDate INICIO = LocalDate.of(2026, 1, 1);
 
   private final Book livro = new Book("Título", "Autor", "9780000000001", "Categoria", 1);
-  private final Membro aluno = new Aluno("Ana", "ana@exemplo.com");
-  private final Membro professor = new Professor("Rui", "rui@exemplo.com");
+  private final Member aluno = new Student("Ana", "ana@exemplo.com");
+  private final Member professor = new Teacher("Rui", "rui@exemplo.com");
 
   @Test
   void prazoSegueOTipoDoMembro() {

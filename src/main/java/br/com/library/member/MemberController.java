@@ -1,4 +1,4 @@
-package br.com.library.membro;
+package br.com.library.member;
 
 import jakarta.validation.Valid;
 import java.util.List;
@@ -14,40 +14,40 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/membros")
-public class MembroController {
+@RequestMapping("/members")
+public class MemberController {
 
-  private final MembroService membroService;
+  private final MemberService memberService;
 
-  public MembroController(MembroService membroService) {
-    this.membroService = membroService;
+  public MemberController(MemberService memberService) {
+    this.memberService = memberService;
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public MembroResponse criar(@Valid @RequestBody MembroRequest request) {
-    return MembroResponse.de(membroService.criar(request));
+  public MemberResponse create(@Valid @RequestBody MemberRequest request) {
+    return MemberResponse.from(memberService.create(request));
   }
 
   @GetMapping
-  public List<MembroResponse> listar() {
-    return membroService.listar().stream().map(MembroResponse::de).toList();
+  public List<MemberResponse> list() {
+    return memberService.list().stream().map(MemberResponse::from).toList();
   }
 
   @GetMapping("/{id}")
-  public MembroResponse buscar(@PathVariable Long id) {
-    return MembroResponse.de(membroService.buscar(id));
+  public MemberResponse getById(@PathVariable Long id) {
+    return MemberResponse.from(memberService.getById(id));
   }
 
   @PutMapping("/{id}")
-  public MembroResponse atualizar(
-      @PathVariable Long id, @Valid @RequestBody MembroUpdateRequest request) {
-    return MembroResponse.de(membroService.atualizar(id, request));
+  public MemberResponse update(
+      @PathVariable Long id, @Valid @RequestBody MemberUpdateRequest request) {
+    return MemberResponse.from(memberService.update(id, request));
   }
 
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void excluir(@PathVariable Long id) {
-    membroService.excluir(id);
+  public void delete(@PathVariable Long id) {
+    memberService.delete(id);
   }
 }

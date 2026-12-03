@@ -1,8 +1,8 @@
-package br.com.library.membro;
+package br.com.library.member;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface MembroRepository extends JpaRepository<Membro, Long> {
+public interface MemberRepository extends JpaRepository<Member, Long> {
 
   boolean existsByEmail(String email);
 

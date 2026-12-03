@@ -9,9 +9,9 @@ import br.com.library.book.Book;
 import br.com.library.book.BookRepository;
 import br.com.library.emprestimo.Emprestimo;
 import br.com.library.emprestimo.EmprestimoRepository;
-import br.com.library.membro.Aluno;
-import br.com.library.membro.Membro;
-import br.com.library.membro.MembroRepository;
+import br.com.library.member.Member;
+import br.com.library.member.MemberRepository;
+import br.com.library.member.Student;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,20 +31,20 @@ class RelatorioControllerTest {
 
   @Autowired MockMvc mockMvc;
   @Autowired BookRepository livroRepository;
-  @Autowired MembroRepository membroRepository;
+  @Autowired MemberRepository membroRepository;
   @Autowired EmprestimoRepository emprestimoRepository;
 
   private Book livro(String titulo, String isbn) {
     return livroRepository.save(new Book(titulo, "Autor", isbn, "Categoria", 10));
   }
 
-  private Membro aluno() {
-    return membroRepository.save(new Aluno("Ana", "ana@exemplo.com"));
+  private Member aluno() {
+    return membroRepository.save(new Student("Ana", "ana@exemplo.com"));
   }
 
   @Test
   void maisEmprestadosRetornaLista() throws Exception {
-    Membro aluno = aluno();
+    Member aluno = aluno();
     Book popular = livro("Popular", "9780000001");
     Book raro = livro("Raro", "9780000002");
     emprestimoRepository.save(new Emprestimo(popular, aluno, HOJE));
@@ -66,7 +66,7 @@ class RelatorioControllerTest {
 
   @Test
   void atrasadosRetornaSoVencidosAtivos() throws Exception {
-    Membro aluno = aluno();
+    Member aluno = aluno();
     Book livro = livro("Livro", "9780000003");
     LocalDate passado = LocalDate.of(2026, 1, 1);
     emprestimoRepository.save(new Emprestimo(livro, aluno, passado));

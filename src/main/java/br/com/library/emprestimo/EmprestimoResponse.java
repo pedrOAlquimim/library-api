@@ -20,7 +20,7 @@ public record EmprestimoResponse(
         emprestimo.getLivro().getId(),
         emprestimo.getLivro().getTitle(),
         emprestimo.getMembro().getId(),
-        emprestimo.getMembro().getNome(),
+        emprestimo.getMembro().getName(),
         emprestimo.getDataEmprestimo(),
         emprestimo.getDataPrevista(),
         emprestimo.getDataDevolucao(),

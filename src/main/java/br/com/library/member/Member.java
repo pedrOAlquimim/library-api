@@ -1,4 +1,4 @@
-package br.com.library.membro;
+package br.com.library.member;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -12,40 +12,40 @@ import java.math.BigDecimal;
 
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
-@DiscriminatorColumn(name = "tipo")
-public abstract class Membro {
+@DiscriminatorColumn(name = "type")
+public abstract class Member {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  private String nome;
+  private String name;
 
   @Column(unique = true)
   private String email;
 
-  protected Membro() {}
+  protected Member() {}
 
-  protected Membro(String nome, String email) {
-    atualizar(nome, email);
+  protected Member(String name, String email) {
+    update(name, email);
   }
 
-  public void atualizar(String nome, String email) {
-    this.nome = nome;
+  public void update(String name, String email) {
+    this.name = name;
     this.email = email;
   }
 
-  public abstract int limiteEmprestimos();
+  public abstract int loanLimit();
 
-  public abstract int prazoDias();
+  public abstract int loanPeriodDays();
 
-  public abstract BigDecimal multaPorDia();
+  public abstract BigDecimal dailyFine();
 
-  public abstract TipoMembro tipo();
+  public abstract MemberType type();
 
-  public void verificarLimite(long emprestimosAtivos) {
-    if (emprestimosAtivos >= limiteEmprestimos()) {
-      throw new LimiteEmprestimosException(limiteEmprestimos());
+  public void checkLoanLimit(long activeLoans) {
+    if (activeLoans >= loanLimit()) {
+      throw new LoanLimitExceededException(loanLimit());
     }
   }
 
@@ -53,8 +53,8 @@ public abstract class Membro {
     return id;
   }
 
-  public String getNome() {
-    return nome;
+  public String getName() {
+    return name;
   }
 
   public String getEmail() {

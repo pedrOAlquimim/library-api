@@ -7,8 +7,8 @@ import static org.mockito.Mockito.when;
 import br.com.library.book.Book;
 import br.com.library.emprestimo.Emprestimo;
 import br.com.library.emprestimo.EmprestimoRepository;
-import br.com.library.membro.Aluno;
-import br.com.library.membro.Membro;
+import br.com.library.member.Member;
+import br.com.library.member.Student;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -24,7 +24,7 @@ class RelatorioServiceTest {
   private final EmprestimoRepository repo = mock(EmprestimoRepository.class);
   private final Clock clock = Clock.fixed(Instant.parse("2026-01-10T12:00:00Z"), ZoneOffset.UTC);
   private final RelatorioService service = new RelatorioService(repo, clock);
-  private final Membro membro = new Aluno("Ana", "ana@exemplo.com");
+  private final Member membro = new Student("Ana", "ana@exemplo.com");
 
   private Book livro(String titulo) {
     return new Book(titulo, "Autor", "isbn-" + titulo, "Categoria", 10);
